@@ -29,4 +29,10 @@ run the application
 
 uvicorn main:app --reload 
 
+=======================
+go to end point  to check the application
+=======================
+use /docs
 
+eg:
+http://127.0.0.1:8000/docs
