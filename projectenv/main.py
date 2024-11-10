@@ -9,21 +9,29 @@ app = FastAPI(
     )
 
 @app.post("/get_video_path_for_preprocess")
-async def getVideoPathForPreprocess(directory_path: str, output_path: str, filter_name: str):
+async def get_video_path_for_preprocess(directory_path: str, output_path: str):
     try:
-        #sequensial process
         preprocessing = Preprocessing(directory_path=directory_path, output_path=output_path)
-        preproced_video = await preprocessing.getVideoPaths()
-        filtered_video = await preprocessing.addFilters(preproced_video, filter_name)
-        background_subtracted_video  = await preprocessing.backgroundSubtraction(filtered_video)
-        #if you want to more  processing, you can add more methods here
+        
+        video_paths = await preprocessing.getVideoPaths()
+        
+        filtered_video_paths = await preprocessing.addFilters(video_paths, filter_name='no filter')
+
+        processed_video_paths = []
+        background_sub_video_paths = []
+        
+        for video_path in filtered_video_paths:
+            result = await preprocessing.backgroundSubtraction(video_path)
+            
+            processed_video_paths.append(result['processed_video'])
+            background_sub_video_paths.append(result['bg_subtracted_video'])
 
         return {
-            "background_subtracted_videos": background_subtracted_video
+            "processed_videos": processed_video_paths,
+            "background_sub_videos": background_sub_video_paths
         }
-    # use error handling properway
-    except HTTPException as e:
-        return {"error": str(e.detail)}  
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"An error occurred: {str(e)}")
 
 @app.post("/get_detectFish")
 async def detectFishByAlgorithems(detectFIsh):
