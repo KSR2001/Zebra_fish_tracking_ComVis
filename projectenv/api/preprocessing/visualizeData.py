@@ -1,3 +1,4 @@
+import os
 import cv2
 import numpy as np
 import matplotlib.pyplot as plt
@@ -20,12 +21,12 @@ class VisualizeData:
 
         for fish_id, positions in tracked_positions.items():
             for x, y in positions:
-                heatmap[y, x] += 1  # Increment pixel intensity at tracked locations
+                heatmap[y, x] += 1  
 
         cap.release()
 
         heatmap = cv2.GaussianBlur(heatmap, (25, 25), 0)  # Smooth heatmap
-        heatmap = (heatmap / heatmap.max()) * 255  # Normalize to 0-255
+        heatmap = (heatmap / heatmap.max()) * 255  
         heatmap = np.uint8(heatmap)
 
         plt.figure(figsize=(10, 6))
