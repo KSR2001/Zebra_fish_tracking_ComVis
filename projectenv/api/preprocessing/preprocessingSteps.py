@@ -7,6 +7,7 @@ from api.baseManager import BaseMamager
 from scipy.spatial.distance import mahalanobis
 from scipy.optimize import linear_sum_assignment
 from api.preprocessing.cropAndSaveVideo import CropSaveVideo
+from api.preprocessing.visualizeData import VisualizeData
 from filterpy.kalman import KalmanFilter
 
 class KalmanTracker:
@@ -41,6 +42,7 @@ class PreprocessingSteps(BaseMamager):
         self.previous_boxes = []
         self.next_fish_id = 1
         self.crop_save_instance = CropSaveVideo(output_path)
+        self.visualizeData = VisualizeData()
 
     async def getVideoPaths(self):
         if not os.path.isdir(self.directory_path):
@@ -58,7 +60,7 @@ class PreprocessingSteps(BaseMamager):
         return video_paths
 
     async def addFilters(self, video_paths, filter_name: str):
-        return video_paths
+        return video_paths   
     
     async def getVideoFrames(self, video_path):
         print(f"Original video path: {video_path}")
@@ -66,8 +68,9 @@ class PreprocessingSteps(BaseMamager):
         cropped_video_path = await self.crop_save_instance.crop_and_save_video(video_path)
         print(f"Cropped video path: {cropped_video_path}")
         cap = cv2.VideoCapture(cropped_video_path)
-        backSub = cv2.createBackgroundSubtractorKNN(detectShadows=True)
-        kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
+        backSub = cv2.createBackgroundSubtractorKNN(history=500, dist2Threshold=300, detectShadows=True)
+        kernel_size = (3, 3)
+        kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, kernel_size)
 
         output_filename = os.path.join(self.output_path, f"processed_{os.path.basename(cropped_video_path)}")
         bg_subtracted_filename = os.path.join(self.output_path, f"bg_subtracted_{os.path.basename(cropped_video_path)}")
@@ -88,6 +91,9 @@ class PreprocessingSteps(BaseMamager):
 
             fgMask = backSub.apply(frame)
             fgMask = cv2.morphologyEx(fgMask, cv2.MORPH_OPEN, kernel, iterations=4)
+
+            # Write the background-subtracted frame to the bg_subtracted video
+            out_bg_subtracted.write(fgMask)
 
             contours, _ = cv2.findContours(fgMask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
             contours = sorted(contours, key=cv2.contourArea, reverse=True)[:5]  # Top 5 contours (fish)
@@ -139,15 +145,25 @@ class PreprocessingSteps(BaseMamager):
             cv2.imshow("Tracking", frame)
             if cv2.waitKey(30) & 0xFF == 27:
                 break
+        
 
         cap.release()
         out.release()
         out_bg_subtracted.release()
         cv2.destroyAllWindows()
+        print('run here ................')
+        print(cropped_video_path, fish_paths, self.output_path)
+        # Correctly await the heatmap generation
+        heatmap_path = await self.visualizeData.generate_heatmap(cropped_video_path, fish_paths, self.output_path)
+        print(f"Heatmap generated at: {heatmap_path}")
+
+        # Generate 3D Trajectory Visualization
+        trajectory_path = await self.visualizeData.plot_3d_trajectories(fish_paths, self.output_path)
         print(f"Processed video saved at: {output_filename}")
         return {
             "processed_video": output_filename,
-            "bg_subtracted_video": bg_subtracted_filename
+            "bg_subtracted_video": bg_subtracted_filename,
+            "heatmap": heatmap_path,
+            "trajectory_plot": trajectory_path
         }
-
 
