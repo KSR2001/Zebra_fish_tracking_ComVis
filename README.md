@@ -1,93 +1,193 @@
-# group_1
+# Tracking_Zebrafish
 
+## Animal Welfare - Tracking Zebrafish in Laboratory Conditions
 
+This project provides a robust API for tracking zebrafish in laboratory conditions using advanced video processing techniques. It is designed to assist researchers in monitoring zebrafish behavior, ensuring animal welfare, and analyzing movement patterns. The API offers two versions of tracking:
 
-## Getting started
+### Version 1: Basic Tracking
+Basic tracking without a Kalman filter, suitable for detecting shadows and simpler tracking scenarios.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+### Version 2: Advanced Tracking
+Advanced tracking with a Kalman filter, heatmap generation, and 3D trajectory visualization for more accurate and detailed analysis.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+---
 
-## Add your files
+## Table of Contents
+1. [Overview](#overview)
+2. [Getting Started](#getting-started)
+   - [Prerequisites](#prerequisites)
+   - [Installation](#installation)
+3. [API Endpoints](#api-endpoints)
+   - [Version 1: Basic Tracking](#version-1-basic-tracking)
+   - [Version 2: Advanced Tracking](#version-2-advanced-tracking)
+4. [How It Works](#how-it-works)
+   - [Version 1: Workflow](#version-1-workflow)
+   - [Version 2: Workflow](#version-2-workflow)
+5. [Examples](#examples)
+   - [Example Requests](#example-requests)
+   - [Example Responses](#example-responses)
+6. [Troubleshooting](#troubleshooting)
+7. [Contributing](#contributing)
+8. [License](#license)
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+---
 
+## Overview
+
+The **Tracking Zebrafish API** processes video files to detect and track zebrafish in laboratory environments. It uses computer vision techniques such as background subtraction, contour detection, and Kalman filtering to achieve accurate tracking. The API provides two versions:
+
+- **Version 1**: A lightweight solution for basic tracking and shadow detection.
+- **Version 2**: A more advanced solution with additional features like heatmaps and 3D trajectory plots.
+
+---
+
+## Getting Started
+
+### Prerequisites
+Before using the API, ensure you have the following installed:
+- Python 3.8 or higher
+- OpenCV (`opencv-python`)
+- NumPy (`numpy`)
+- FastAPI (`fastapi`)
+- Uvicorn (`uvicorn`) for running the server
+- Other dependencies listed in `requirements.txt`
+
+### Installation
+```bash
+# Clone the repository
+git clone https://github.com/your-repo/Tracking_Zebrafish.git
+cd Tracking_Zebrafish
+
+# Install the required dependencies
+pip install -r requirements.txt
+
+# Start the FastAPI server
+uvicorn main:app --reload
 ```
-cd existing_repo
-git remote add origin https://zivgitlab.uni-muenster.de/cvmls/study_project_ws2425/group_1.git
-git branch -M main
-git push -uf origin main
+The API will be available at [http://localhost:8000](http://localhost:8000).
+
+---
+
+## API Endpoints
+
+### Version 1: Basic Tracking
+- **Endpoint**: `/get_detectFish_v1`
+- **Method**: `POST`
+- **Description**: Detects and tracks fish in videos using background subtraction and contour detection. This version is lightweight and suitable for detecting shadows.
+
+#### Input:
+```json
+{
+  "directory_path": "path/to/input/videos",
+  "output_path": "path/to/save/results"
+}
+```
+#### Output:
+```json
+{
+  "processed_videos": ["path/to/processed_video1.mp4"],
+  "background_sub_videos": ["path/to/bg_subtracted_video1.mp4"]
+}
 ```
 
-## Integrate with your tools
+### Version 2: Advanced Tracking
+- **Endpoint**: `/get_detectFish_v2`
+- **Method**: `POST`
+- **Description**: Detects and tracks fish using a Kalman filter for improved accuracy. It also generates heatmaps and 3D trajectory plots.
 
-- [ ] [Set up project integrations](https://zivgitlab.uni-muenster.de/cvmls/study_project_ws2425/group_1/-/settings/integrations)
+#### Input:
+```json
+{
+  "directory_path": "path/to/input/videos",
+  "output_path": "path/to/save/results"
+}
+```
+#### Output:
+```json
+{
+  "processed_videos": ["path/to/processed_video1.mp4"],
+  "background_sub_videos": ["path/to/bg_subtracted_video1.mp4"],
+  "heatmaps": ["path/to/heatmap.png"],
+  "trajectory_plots": ["path/to/3d_trajectory.png"]
+}
+```
 
-## Collaborate with your team
+---
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+## How It Works
 
-## Test and Deploy
+### Version 1: Workflow
+1. **Background Subtraction**
+   - Uses OpenCV's KNN background subtractor to isolate moving objects (fish) from the background.
+   - Applies morphological operations to clean up the foreground mask.
+2. **Contour Detection**
+   - Detects contours in the foreground mask and filters them based on area.
+   - Extracts features like centroid, brightness, and contrast for each detected fish.
+3. **Fish Tracking**
+   - Assigns unique IDs to fish based on their centroids and features.
+   - Tracks fish across frames using a simple matching algorithm.
 
-Use the built-in continuous integration in GitLab.
+### Version 2: Workflow
+1. **Background Subtraction** (Similar to Version 1 but with additional filtering and smoothing.)
+2. **Kalman Filter** (Uses a Kalman filter to predict and update fish positions, improving tracking accuracy.)
+3. **Data Association** (Uses the Hungarian algorithm to match predicted positions with detected centroids.)
+4. **Heatmap Generation** (Generates a heatmap showing the intensity of fish movement over time.)
+5. **3D Trajectory Visualization** (Plots the 3D trajectories of fish over time.)
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+---
 
-***
+## Examples
 
-# Editing this README
+### Example Requests
+**Version 1:**
+```bash
+curl -X POST "http://localhost:8000/get_detectFish_v1" -H "Content-Type: application/json" -d '{"directory_path": "videos/input", "output_path": "videos/output"}'
+```
+**Version 2:**
+```bash
+curl -X POST "http://localhost:8000/get_detectFish_v2" -H "Content-Type: application/json" -d '{"directory_path": "videos/input", "output_path": "videos/output"}'
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+### Example Responses
+**Version 1:**
+```json
+{
+  "processed_videos": ["videos/output/processed_video1.mp4"],
+  "background_sub_videos": ["videos/output/bg_subtracted_video1.mp4"]
+}
+```
+**Version 2:**
+```json
+{
+  "processed_videos": ["videos/output/processed_video1.mp4"],
+  "background_sub_videos": ["videos/output/bg_subtracted_video1.mp4"],
+  "heatmaps": ["videos/output/heatmap.png"],
+  "trajectory_plots": ["videos/output/3d_trajectory.png"]
+}
+```
 
-## Suggestions for a good README
+---
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+## Troubleshooting
+- **No videos found**: Ensure the `directory_path` contains video files with supported formats (.mp4, .avi, .mov).
+- **Invalid paths**: Verify that `directory_path` and `output_path` are correct and accessible.
+- **Server errors**: Check the server logs for detailed error messages.
 
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+---
 
 ## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+We welcome contributions! To contribute:
+1. Fork the repository.
+2. Create a new branch for your feature or bugfix.
+3. Submit a pull request with a detailed description of your changes.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+---
 
 ## License
-For open source projects, say how it is licensed.
+This project is licensed under the MIT License. See the LICENSE file for details.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+For further assistance, please open an issue on the GitHub repository or contact the maintainers.
+
+Happy tracking! 🐟
+
+
